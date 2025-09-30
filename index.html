@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Snake Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="dark">
+    <button class="theme-toggle" id="theme-toggle">🌓</button>
+    
+    <div class="game-container">
+        <!-- Left Panel -->
+        <div class="left-panel">
+            <div class="game-header">
+                <h1>ULTIMATE SNAKE</h1>
+                <div class="game-stats">
+                    <div class="stat-row">
+                        <div class="score">SCORE: <span class="stat-value" id="score">0</span></div>
+                        <div class="high-score">HIGH: <span class="stat-value" id="high-score">0</span></div>
+                    </div>
+                    <div class="stat-row">
+                        <div class="level">LEVEL: <span class="stat-value" id="level">1</span></div>
+                        <div class="length">LENGTH: <span class="stat-value" id="length">3</span></div>
+                    </div>
+                    <div class="stat-row">
+                        <div class="food-count">FOOD: <span class="stat-value" id="food-count">0</span>/5</div>
+                        <div class="lives">LIVES: <span class="stat-value" id="lives">3</span></div>
+                    </div>
+                    <div class="stat-row">
+                        <div class="combo">COMBO: <span class="stat-value" id="combo">1x</span></div>
+                        <div class="time">TIME: <span class="stat-value" id="time">0</span>s</div>
+                    </div>
+                </div>
+                <div class="combo-meter">
+                    <div class="combo-fill" id="combo-fill"></div>
+                    <div class="combo-text" id="combo-text">NO COMBO</div>
+                </div>
+                <div class="power-up-indicator" id="power-up-indicator"></div>
+                
+                <div class="progress-container">
+                    <div class="progress-label">
+                        <span>Next Level</span>
+                        <span id="level-progress">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="level-progress-bar"></div>
+                    </div>
+                </div>
+                
+                <div class="difficulty-selector">
+                    <button class="difficulty-btn active" data-difficulty="easy">EASY</button>
+                    <button class="difficulty-btn" data-difficulty="medium">MEDIUM</button>
+                    <button class="difficulty-btn" data-difficulty="hard">HARD</button>
+                </div>
+                
+                <div class="achievements">
+                    <h3>ACHIEVEMENTS</h3>
+                    <div class="achievement-list">
+                        <div class="achievement" id="ach-10" title="Score 10 points">10</div>
+                        <div class="achievement" id="ach-50" title="Score 50 points">50</div>
+                        <div class="achievement" id="ach-100" title="Score 100 points">100</div>
+                        <div class="achievement" id="ach-250" title="Score 250 points">250</div>
+                        <div class="achievement" id="ach-500" title="Score 500 points">500</div>
+                    </div>
+                </div>
+                
+                <div class="mini-map">
+                    <h3>MINI MAP</h3>
+                    <canvas id="mini-map-canvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Board -->
+        <div class="game-board-container">
+            <div class="game-board">
+                <canvas id="game-canvas"></canvas>
+                <div class="scanlines"></div>
+                <div class="corner-decoration corner-tl"></div>
+                <div class="corner-decoration corner-tr"></div>
+                <div class="corner-decoration corner-bl"></div>
+                <div class="corner-decoration corner-br"></div>
+                <div class="game-over" id="game-over" style="display: none;">
+                    <h2>GAME OVER</h2>
+                    <p>FINAL SCORE: <span id="final-score">0</span></p>
+                    <p>HIGH SCORE: <span id="final-high-score">0</span></p>
+                    <button id="restart-button">PLAY AGAIN</button>
+                </div>
+            </div>
+
+            <div class="mobile-controls">
+                <button class="up">↑</button>
+                <button class="left">←</button>
+                <button class="right">→</button>
+                <button class="down">↓</button>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="right-panel">
+            <div class="panel-section">
+                <h2>CONTROLS</h2>
+                <div class="button-group">
+                    <button id="start-button">START GAME</button>
+                    <button id="pause-button">PAUSE</button>
+                    <button id="reset-button">RESET GAME</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h2>LEADERBOARD</h2>
+                <div class="leaderboard">
+                    <ul class="leaderboard-list" id="leaderboard">
+                        <li>1. ---</li>
+                        <li>2. ---</li>
+                        <li>3. ---</li>
+                        <li>4. ---</li>
+                        <li>5. ---</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="panel-section instructions">
+                <h2>HOW TO PLAY</h2>
+                <p>Use <strong>ARROW KEYS</strong> or <strong>WASD</strong> to control the snake</p>
+                <p>Collect <span style="color: #ff0000">FOOD</span> to grow and earn points</p>
+                <p>Avoid <span style="color: #8b4513">OBSTACLES</span> - they will kill you!</p>
+                <p>Collect power-ups for special abilities:</p>
+                <ul>
+                    <li><span style="color: #ff6b6b">SPEED BOOST</span> - Move faster temporarily</li>
+                    <li><span style="color: #4ecdc4">SLOW MOTION</span> - Slow down time temporarily</li>
+                    <li><span style="color: #ffe66d">INVINCIBILITY</span> - Pass through walls and yourself</li>
+                    <li><span style="color: #ff9ff3">SCORE MULTIPLIER</span> - Double points temporarily</li>
+                    <li><span style="color: #a29bfe">SHRINK</span> - Shrink snake size temporarily</li>
+                    <li><span style="color: #fd79a8">MAGNET</span> - Attract food from distance</li>
+                    <li><span style="color: #81ecec">GHOST</span> - Pass through obstacles temporarily</li>
+                    <li><span style="color: #e17055">BOMB</span> - Destroy nearby obstacles</li>
+                    <li><span style="color: #a55eea">PORTAL</span> - Teleport to a random location</li>
+                    <li><span style="color: #45aaf2">FREEZE</span> - Freeze all obstacles temporarily</li>
+                    <li><span style="color: #f7b731">DOUBLE POINTS</span> - Double all points for a period</li>
+                </ul>
+                <p>After 5 normal foods, a SPECIAL power-up appears for 10 seconds!</p>
+                <p>Maintain combos by collecting food quickly for bonus points!</p>
+                <p>The game gets faster and adds obstacles as you level up.</p>
+                <p>You have 3 lives - use them wisely!</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js">    </script>
+</body>
+</html>
